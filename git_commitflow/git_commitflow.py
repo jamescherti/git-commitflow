@@ -21,12 +21,17 @@
 import argparse
 import contextlib
 import logging
+import os
 import shlex
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+if sys.platform != "win32":
+    import pwd
 
 from prompt_toolkit import prompt as pt_prompt
 
@@ -505,6 +510,57 @@ class GitCommitFlow:
                 if answer == "n":
                     break
 
+    @staticmethod
+    def _get_default_shell() -> str | None:
+        """
+        Return the default shell path for the current platform.
+
+        On Windows, the shell is taken from the COMSPEC environment variable, defaulting
+        to cmd.exe. On Unix-like systems, the SHELL environment variable is used when it
+        points to an existing binary, falling back to the user's login shell from the
+        password database and then to sh.
+        """
+        if sys.platform == "win32":
+            comspec: str = os.environ.get("COMSPEC", "cmd.exe")
+            return shutil.which(comspec) or comspec
+
+        os_shell: str | None = os.environ.get("SHELL")
+        if os_shell and shutil.which(os_shell):
+            return os_shell
+
+        try:
+            shell: str = pwd.getpwuid(os.getuid()).pw_shell
+        except KeyError:
+            # The current user has no password database entry (for
+            # example, when running inside a container with an arbitrary
+            # UID).
+            shell = ""
+
+        if shell and shutil.which(shell):
+            return shell
+
+        shell_which = shutil.which("sh")
+        return shell_which if shell_which else None
+
+    def _run_shell(self) -> None:
+        """
+        Launch an interactive shell in the repository directory.
+
+        The shell is selected by _get_default_shell(). Control returns
+        to the commit message prompt when the shell exits.
+        """
+        shell = self._get_default_shell()
+        if shell:
+            print(
+                f"{Fore.LIGHTYELLOW_EX}[SHELL] {shell} "
+                f"({self.git_repo_dir}){Fore.RESET}"
+            )
+            subprocess.call([shell], cwd=self.git_repo_dir)
+        else:
+            print(
+                f"{Fore.RED}Error: The shell was not found on the system.{Fore.RESET}"
+            )
+
     def _show_diff(self) -> None:
         """Display the git diff for the current repository or specified files."""
         if self.amount_commits > 0:
@@ -624,7 +680,7 @@ class GitCommitFlow:
             try:
                 commit_message = self.prompt_manager.prompt_input(
                     prompt=prompt,
-                    complete_with=["/diff", "/edit", "/reset", "/skip"],
+                    complete_with=["/diff", "/edit", "/reset", "/shell", "/skip"],
                 ).strip()
             except (KeyboardInterrupt, EOFError):
                 print()
@@ -633,6 +689,10 @@ class GitCommitFlow:
 
             if commit_message == "/diff":
                 self._show_diff()
+                continue
+
+            if commit_message == "/shell":
+                self._run_shell()
                 continue
 
             if commit_message == "/reset":

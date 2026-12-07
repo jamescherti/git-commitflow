@@ -18,7 +18,7 @@ Running **git-commitflow** guides you through the following steps in order:
 
 - Prompting to add files (`git add`).
 - Displaying `git diff` to verify accuracy and prevent mistakes before committing.
-- Prompting to enter a commit message. (The interactive prompt supports `Tab` autocompletion for commands such as `/reset` to cancel the diff and hard reset the repository, `/edit` to open the Git editor, and `/skip` to exit the program without making any changes.)
+- Prompting to enter a commit message. (The interactive prompt supports `Tab` autocompletion for commands such as `/reset` to cancel the diff and hard reset the repository, `/shell` to launch an interactive shell, `/edit` to open the Git editor, and `/skip` to exit the program without making any changes.)
 - It commits the changes (`git commit`).
 - Optional (`-p` / `--push` flag): Synchronizes changes and pushes updates to the remote repository (`git push`). If the push is rejected, it fetches remote changes and attempts a fast-forward merge. If the fast-forward fails, it prompts the user to confirm whether to proceed with a rebase (`--rebase` and `--autostash`). The references are only pushed when they have never been pushed before.
 
@@ -28,8 +28,9 @@ When prompted for a commit message, the interactive prompt (powered by `prompt_t
 
 - Use the standard arrow keys (`Up`, `Down`, `Left`, `Right`) or Vim-style `Alt+k` (up), `Alt+j` (down), `Alt+h` (left), and `Alt+l` (right) to move the cursor and cycle through previous commit messages stored in the repository's history.
 - Jump by word backward using `Alt+Shift+Left` and forward using `Alt+Shift+Right`.
-- Press `Tab` to autocomplete built-in slash commands (`/reset`, `/edit`, `/skip`) without distracting pop-up menus appearing while you type.
+- Press `Tab` to autocomplete built-in slash commands (`/reset`, `/shell`, `/edit`, `/skip`) without distracting pop-up menus appearing while you type.
 - Entering `/edit` opens the default Git editor, similar to the behavior when executing `git commit -a`.
+- Entering `/shell` launches an interactive shell in the repository directory (the shell from the `SHELL` environment variable, or the user's login shell as a fallback, on Unix-like systems; the shell from the `COMSPEC` environment variable on Windows). When the shell exits, the commit message prompt resumes.
 
 ## Requirements
 
@@ -87,7 +88,7 @@ This command will guide you through the following steps interactively:
 
 * **Stage untracked files**: Prompts you to `git add` any untracked files that haven't been staged.
 * **Review changes**: Displays a diff of your changes, allowing you to confirm whether you want to proceed with the commit.
-* **Commit changes**: Enter a commit message (using arrow keys or `Alt+h`/`j`/`k`/`l` to navigate history and text, `Alt+Shift+Left`/`Alt+Shift+Right` to jump words, or `Tab` to complete `/reset`, `/edit`, and `/skip`) to finalize the commit.
+* **Commit changes**: Enter a commit message (using arrow keys or `Alt+h`/`j`/`k`/`l` to navigate history and text, `Alt+Shift+Left`/`Alt+Shift+Right` to jump words, or `Tab` to complete `/reset`, `/shell`, `/edit`, and `/skip`) to finalize the commit.
 
 If you also wish to synchronize and push the changes, you can use the `--push` option:
 
