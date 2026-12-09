@@ -47,7 +47,7 @@ def git_commitflow_cli() -> None:
         # pylint: disable=import-outside-toplevel
         from setproctitle import setproctitle  # noqa: PLC0415
 
-        setproctitle(Path(sys.argv[0]).name)  # type: ignore
+        setproctitle(Path(sys.argv[0]).name)
     except ImportError:
         # Optional dependency 'setproctitle' is not installed.
         pass
