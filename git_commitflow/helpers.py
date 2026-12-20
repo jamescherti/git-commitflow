@@ -47,9 +47,8 @@ def remove_matching_filenames(filenames: list[str], patterns: list[str]) -> list
     :return: A list of filenames that do not match any of the patterns.
     """
     compiled_patterns = [re.compile(pattern) for pattern in patterns]
-    filtered_filenames = [
+    return [
         filename
         for filename in filenames
         if not any(pattern.match(Path(filename).name) for pattern in compiled_patterns)
     ]
-    return filtered_filenames

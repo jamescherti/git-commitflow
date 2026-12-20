@@ -261,30 +261,29 @@ class GitCommitFlow:
                 cmd.extend(self.args.files)
             print("[RUN] ", subprocess.list2cmdline(cmd))
             return subprocess.call(cmd)
+        if commit_message:
+            git_commit_opts.extend(["-m", commit_message])
+            print(f"Commit message: {commit_message}")
         else:
-            if commit_message:
-                git_commit_opts.extend(["-m", commit_message])
-                print(f"Commit message: {commit_message}")
-            else:
-                git_commit_opts.extend(["--reset-author"])
-                if self.amount_commits > 0:
-                    # Reuse the commit message of the previous commit
-                    git_commit_opts.extend(["--reuse-message=HEAD"])
+            git_commit_opts.extend(["--reset-author"])
+            if self.amount_commits > 0:
+                # Reuse the commit message of the previous commit
+                git_commit_opts.extend(["--reuse-message=HEAD"])
 
-            if self.args.files:
-                git_commit_opts.extend(["--"])
-                git_commit_opts.extend(self.args.files)
+        if self.args.files:
+            git_commit_opts.extend(["--"])
+            git_commit_opts.extend(self.args.files)
 
-            print("[RUN] git commit", " ".join(git_commit_opts))
-            try:
-                subprocess.check_call(["git", "commit", *git_commit_opts])
+        print("[RUN] git commit", " ".join(git_commit_opts))
+        try:
+            subprocess.check_call(["git", "commit", *git_commit_opts])
 
-                print()
-                print(Fore.GREEN + "[COMMIT] git commit was SUCCESSFUL." + Fore.RESET)
-            except subprocess.CalledProcessError:
-                print()
-                print(Fore.RED + "[COMMIT] git commit has FAILED." + Fore.RESET)
-                return 1
+            print()
+            print(Fore.GREEN + "[COMMIT] git commit was SUCCESSFUL." + Fore.RESET)
+        except subprocess.CalledProcessError:
+            print()
+            print(Fore.RED + "[COMMIT] git commit has FAILED." + Fore.RESET)
+            return 1
 
         return 0
 
@@ -540,7 +539,7 @@ class GitCommitFlow:
             return shell
 
         shell_which = shutil.which("sh")
-        return shell_which if shell_which else None
+        return shell_which or None
 
     def _run_shell(self) -> None:
         """
