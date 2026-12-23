@@ -42,7 +42,7 @@ class CacheFile:
         self._cache: dict[str, Any] = {}
         self._modified: bool = False
 
-    def set(self, key: str, value: Any) -> None:
+    def set(self, key: str, value: Any) -> None:  # noqa: ANN401 (JSON values)
         """
         Set a value in the cache.
 
@@ -54,7 +54,7 @@ class CacheFile:
         self._cache[key] = value
         self._modified = True
 
-    def get(self, key: str, default: Any) -> Any:
+    def get(self, key: str, default: Any) -> Any:  # noqa: ANN401 (JSON values)
         """
         Get a value from the cache.
 

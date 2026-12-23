@@ -28,6 +28,8 @@ from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
 from prompt_toolkit.key_binding.bindings.named_commands import get_by_name
 from prompt_toolkit.shortcuts import CompleteStyle
 
+logger = logging.getLogger(__name__)
+
 
 class _PromptHistory(InMemoryHistory):
     """In-memory prompt history that ignores slash commands."""
@@ -100,7 +102,7 @@ class PromptManager:
             return
 
         self.read_history_file()
-        logging.debug("[DEBUG] History loaded")
+        logger.debug("[DEBUG] History loaded")
 
     def append_to_history(self, string: str) -> None:
         """
@@ -134,7 +136,7 @@ class PromptManager:
     def save_history_file(self) -> None:
         """Save the current prompt history to the specified file."""
         if self.history_file:
-            logging.debug("[DEBUG] History saved")
+            logger.debug("[DEBUG] History saved")
             strings: list[str] = [
                 item
                 for item in self.history.get_strings()
@@ -152,7 +154,7 @@ class PromptManager:
         self,
         prompt: str,
         default: str = "",
-        required: bool = False,
+        required: bool = False,  # noqa: FBT001, FBT002
         complete_with: list[str] | None = None,
     ) -> str:
         """
@@ -170,7 +172,7 @@ class PromptManager:
         :rtype: str
         """
         all_keywords: set[str] = self.keywords | set(complete_with or [])
-        logging.debug("[DEBUG] Keywords: %s", str(all_keywords))
+        logger.debug("[DEBUG] Keywords: %s", str(all_keywords))
         completer: WordCompleter = WordCompleter(sorted(all_keywords), WORD=True)
 
         if default:

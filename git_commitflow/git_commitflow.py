@@ -39,7 +39,7 @@ try:
     from colorama import Fore, Style
 except ImportError:
 
-    class Fore:  # type: ignore
+    class Fore:  # type: ignore[no-redef]
         """Fallback ANSI foreground colors when colorama is unavailable."""
 
         WHITE: str = ""
@@ -49,7 +49,7 @@ except ImportError:
         LIGHTYELLOW_EX: str = ""
         RESET: str = ""
 
-    class Style:  # type: ignore
+    class Style:  # type: ignore[no-redef]
         """Fallback ANSI style attributes when colorama is unavailable."""
 
         RESET_ALL: str = ""
@@ -58,6 +58,8 @@ except ImportError:
 from .cache_file import CacheFile
 from .helpers import remove_matching_filenames, replace_home_with_tilde
 from .prompt_manager import PromptManager
+
+logger = logging.getLogger(__name__)
 
 # TODO: Add configuration file for the following options:
 # GIT_DIFF_OPTS = ['--', ':!*.asc', ':!*vault.yaml', ':!*vault.yml']
@@ -108,7 +110,7 @@ class GitCommitFlow:
             Path(dot_git_dir).resolve().joinpath("git-commitflow-history.rl")
         )
 
-        logging.debug("[DEBUG] History file: %s", str(prompt_history_file))
+        logger.debug("[DEBUG] History file: %s", str(prompt_history_file))
 
         return PromptManager(
             history_file=prompt_history_file, history_length=HISTORY_LENGTH
@@ -424,7 +426,11 @@ class GitCommitFlow:
         output: str = self._get_first_line_cmd("git rev-list --all --count")
         return int(output) if output.isdigit() else 0
 
-    def _get_first_line_cmd(self, cmd: str | list[str], **kwargs: Any) -> str:
+    def _get_first_line_cmd(
+        self,
+        cmd: str | list[str],
+        **kwargs: Any,  # noqa: ANN401 (subprocess args)
+    ) -> str:
         """
         Execute command and fetch first output line.
 
@@ -442,7 +448,10 @@ class GitCommitFlow:
             return ""
 
     def _run(
-        self, command: str | list[str], check: bool = False, text: bool = True
+        self,
+        command: str | list[str],
+        check: bool = False,  # noqa: FBT001, FBT002
+        text: bool = True,  # noqa: FBT001, FBT002
     ) -> list[str]:
         """
         Execute command.
@@ -604,7 +613,7 @@ class GitCommitFlow:
 
         commit_message: str = self.prompt_git_commit_message(prompt, "")
 
-        logging.debug("[DEBUG] Commit message: %s", commit_message)
+        logger.debug("[DEBUG] Commit message: %s", commit_message)
 
         return commit_message
 
