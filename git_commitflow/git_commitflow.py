@@ -345,38 +345,51 @@ class GitCommitFlow:
 
                 print("Attempting to synchronize with the remote...")
 
-                try:
-                    subprocess.check_call(
-                        ["git", "rev-parse", "--symbolic-full-name", "HEAD@{u}"],
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                    )
-                    subprocess.check_call(["git", "fetch", "-a"])
-                except subprocess.CalledProcessError as proc_err:
-                    print(f"Error: {proc_err}", file=sys.stderr)
+                if not self._git_sync_with_remote():
                     break
-
-                if subprocess.call(["git", "merge", "--ff-only"]) != 0:
-                    git_pull_cmd: list[str] = [
-                        "git",
-                        "pull",
-                        "--rebase",
-                        "--autostash",
-                    ]
-                    if self.confirm(
-                        "Git failed to merge fast-forward. "
-                        "Do you want to run '"
-                        + subprocess.list2cmdline(git_pull_cmd)
-                        + "'?"
-                    ):
-                        if subprocess.call(git_pull_cmd) != 0:
-                            print("Error with 'git pull --rebase'...")
-                            break
-                    else:
-                        break
 
             if not self.confirm("Push failed. Do you want to try again?"):
                 return False
+
+    def _git_sync_with_remote(self) -> bool:
+        """
+        Synchronize the local branch with the remote repository.
+
+        :return: True if a new push attempt may be started, False if the
+            synchronization failed and the retry loop must be left.
+        :rtype: bool
+        """
+        try:
+            subprocess.check_call(
+                ["git", "rev-parse", "--symbolic-full-name", "HEAD@{u}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            subprocess.check_call(["git", "fetch", "-a"])
+        except subprocess.CalledProcessError as proc_err:
+            print(f"Error: {proc_err}", file=sys.stderr)
+            return False
+
+        if subprocess.call(["git", "merge", "--ff-only"]) == 0:
+            return True
+
+        git_pull_cmd: list[str] = [
+            "git",
+            "pull",
+            "--rebase",
+            "--autostash",
+        ]
+        if not self.confirm(
+            "Git failed to merge fast-forward. "
+            "Do you want to run '" + subprocess.list2cmdline(git_pull_cmd) + "'?"
+        ):
+            return False
+
+        if subprocess.call(git_pull_cmd) != 0:
+            print("Error with 'git pull --rebase'...")
+            return False
+
+        return True
 
     def git_config_get(self, git_var: str, default_value: str = "") -> str:
         """
